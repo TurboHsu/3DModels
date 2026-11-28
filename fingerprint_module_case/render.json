@@ -1,0 +1,48 @@
+{
+  "scad": "fingerprint_module_case.scad",
+  "stls": [
+    {
+      "output": "stl/fingerprint_case_magnet.stl",
+      "defines": { "part": "case" }
+    },
+    {
+      "output": "stl/fingerprint_case_orig.stl",
+      "defines": { "part": "case_orig" }
+    }
+  ],
+  "previews": [
+    {
+      "output": "preview/top_iso.png",
+      "defines": { "part": "case" },
+      "camera": "45,-40,42,0,0,3.5",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/bottom_iso.png",
+      "defines": { "part": "case" },
+      "camera": "45,-40,-42,0,0,3.5",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/usbc_side.png",
+      "defines": { "part": "case" },
+      "camera": "80,0,3.6,0,0,3.6",
+      "projection": "ortho",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/section_magnet.png",
+      "defines": { "part": "section_magnet" },
+      "camera": "0,-80,3.6,0,7,3.6",
+      "projection": "ortho",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/section_x.png",
+      "defines": { "part": "section_x" },
+      "camera": "0,-80,3.6,0,0,3.6",
+      "projection": "ortho",
+      "imgsize": "900,700"
+    }
+  ]
+}

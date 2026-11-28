@@ -12,6 +12,7 @@
 | [`sony_xm4_desk_hanger/`](sony_xm4_desk_hanger/) | Sony WH-1000XM4 桌边夹持耳机挂架 | 适配 `29.3 mm` 桌面厚度、PETG 弹性预紧夹持、R85 弧形头梁托、100% 免支撑侧放打印 | [源码](sony_xm4_desk_hanger/sony_xm4_desk_hanger.scad) |
 | [`usb_a_dc_switch/`](usb_a_dc_switch/) | USB-A 公→母 5V 船型开关直通外壳（无 PCB） | 紧凑横置 KCD11 开关（`37 × 17.8 × 20.5 mm`）、暗缝底盖、PETG 免支撑 | [README](usb_a_dc_switch/README.md) |
 | [`screen_fan_mount/`](screen_fan_mount/) | 80mm 风扇 → 纱窗 → 75mm 弯管/烟管夹座 | 室内外磁吸/咬合夹座、支持一体 90° 扁口弯管或 75 烟管插嘴、圆板/方板多变体 | [README](screen_fan_mount/README.md) |
+| [`fingerprint_module_case/`](fingerprint_module_case/) | 指纹传感器模块磁吸外壳（1:1 STEP 重构） | 严格 1:1 复原原版内腔/螺丝柱/USB-C 开口与托台，底部加厚集成 4× D6×2 磁铁粘接槽 | [README](fingerprint_module_case/README.md) |
 
 ---
 
