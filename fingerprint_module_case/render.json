@@ -63,7 +63,14 @@
     {
       "output": "preview/pin_iso.png",
       "defines": { "part": "pin_M" },
-      "camera": "8,-7,7,0,3,0.6",
+      "camera": "8,-7,7,0,3,0.5",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/pin_side.png",
+      "defines": { "part": "pin_M" },
+      "camera": "-20,3,0.5,0,3,0.5",
+      "projection": "ortho",
       "imgsize": "900,700"
     },
     {
