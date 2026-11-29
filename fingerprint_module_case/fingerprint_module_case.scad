@@ -10,10 +10,18 @@
 // ============================================================================
 
 /* [Export / View Mode] */
-// "case" = with 4x D6x2 bottom magnet pockets (default)
+// "case" = enclosure with 4x D6x2 bottom magnet pockets (default)
 // "case_orig" = exact 1:1 STEP clone (no magnets, H = 5.5 mm)
+// "pin" / "pin_M" = 3D-printable press-fit pin, Medium (default, w = 1.44 mm)
+// "pin_S" = press-fit pin, Small (w = 1.34 mm, for tighter holes)
+// "pin_L" = press-fit pin, Large (w = 1.54 mm, for looser holes)
+// "pin_4pack" = 4x Medium pins plated together for one-shot printing
+// "assembly" = enclosure + mock 1.6 mm PCB + 4x installed pins
 // "section_x" = cutaway at Y = 0 (USB-C cutout & support pad)
 // "section_magnet" = cutaway at Y = +magnet_y (magnet pocket & roof thickness)
+// "section_pin" = cutaway at Y = +boss_y (pin seated through mock PCB into hole)
+// "check_pcb_interference" = CSG overlap check between pin_L and Ø2.2 mm PCB hole
+// "check_bottom_clearance" = CSG overlap check between pin_L tip and blind hole floor
 part = "case";
 
 /* [Original 1:1 Enclosure Dimensions (mm)] */
@@ -47,6 +55,22 @@ magnet_chamfer = 0.3;    // Bottom entry chamfer for easy insertion & support cl
 magnet_roof_h = 1.2;     // Solid floor thickness above magnet pockets (>= 1.2 mm)
 magnet_x = 12.0;         // Magnet centers at (±12.0, ±7.0) -> 1.9 mm wall on X & Y edges
 magnet_y = 7.0;
+
+/* [3D-Printable Press-Fit Pin (for Ø1.6x4.0 Corner Holes)] */
+pin_w = 1.44;            // Default pin shaft width along X (mm)
+pin_w_S = 1.34;          // Small / looser fit (circum-Ø 1.47 mm, barb Ø1.56 mm)
+pin_w_M = 1.44;          // Medium / default fit (circum-Ø 1.56 mm, barb Ø1.65 mm)
+pin_w_L = 1.54;          // Large / tighter fit (circum-Ø 1.65 mm, barb Ø1.75 mm)
+pin_z = 1.20;            // Coplanar print height (6 layers at 0.20 mm layer height)
+pin_chamfer = 0.30;      // 45° octagon corner chamfer along Z & X
+pin_shaft_len = 4.8;     // Shaft length below head (fits 1.0..2.0 mm PCB, 0.8 mm bottom margin at 1.6 mm PCB)
+pin_head_w = 3.6;        // Cap width along X (fits inside R2.0 boss, spans Ø2.2 PCB hole)
+pin_head_h = 1.2;        // Cap axial thickness along Y
+pin_head_chamfer = 0.30; // Outer cap corner chamfer on Y = 0 face
+pin_neck_fillet = 0.20;  // 45° neck flare on X flanks at head root
+pin_barb_out = 0.05;     // Micro-barb radial protrusion per X flank
+mock_pcb_t = 1.6;        // Reference PCB thickness for assembly/section verification
+mock_pcb_hole_d = 2.2;   // Standard M2 PCB mounting hole diameter
 
 /* [Mesh Resolution] */
 $fn = 72;
@@ -83,6 +107,10 @@ if (use_magnets) {
     assert(magnet_gap_x >= 2.0 - 1e-6, "Left/right magnet pockets too close");
     assert(magnet_gap_y >= 2.0 - 1e-6, "Front/back magnet pockets too close");
 }
+assert(pin_head_w <= 2 * boss_r + 1e-6, "Pin head exceeds corner boss outer diameter");
+assert(pin_z >= 1.0 - 1e-6 && pin_z <= screw_hole_d + 1e-6, "Pin height out of valid range");
+assert(pin_w_S - 2 * pin_chamfer >= 0.6 - 1e-6, "Pin bed contact strip too narrow (< 0.6 mm)");
+assert(pin_shaft_len <= mock_pcb_t + cavity_h - 0.2 + 1e-6, "Pin shaft bottoms out in blind hole");
 
 echo(str(
     "Summary: part=", part,
@@ -210,12 +238,117 @@ module fingerprint_case(with_magnets = true) {
 }
 
 // ============================================================================
+// 3D-Printable Flat-Printed Barbed Press-Fit Pin
+// ============================================================================
+// Thin 45°-chamfered octagon slice in the X-Z plane at Y = y
+module oct_slice(y, w, z0, z1, c) {
+    translate([0, y, 0])
+        rotate([90, 0, 0])
+            linear_extrude(height = 0.002, center = true)
+                polygon(points = [
+                    [-w / 2 + c, z0],
+                    [ w / 2 - c, z0],
+                    [ w / 2,     z0 + c],
+                    [ w / 2,     z1 - c],
+                    [ w / 2 - c, z1],
+                    [-w / 2 + c, z1],
+                    [-w / 2,     z1 - c],
+                    [-w / 2,     z0 + c]
+                ]);
+}
+
+// Single press-fit pin lying flat on Z = 0, axis along +Y, symmetric about X = 0
+module press_fit_pin(w = pin_w) {
+    hw = pin_head_w / 2;
+    hc = pin_head_chamfer;
+    y0 = pin_head_h;
+
+    // Station table: [dy_from_head, width_x, z_bot, z_top, corner_chamfer]
+    stations = [
+        [-eps, w + 2 * pin_neck_fillet, 0,    pin_z, pin_chamfer],
+        [0.00, w + 2 * pin_neck_fillet, 0,    pin_z, pin_chamfer],
+        [0.20, w,                       0,    pin_z, pin_chamfer],
+        [1.90, w,                       0,    pin_z, pin_chamfer],
+        [2.10, w + 2 * pin_barb_out,    0,    pin_z, pin_chamfer], // Barb 1 peak (steep retention shoulder facing -Y)
+        [2.75, w,                       0,    pin_z, pin_chamfer], // Barb 1 gentle +Y entry taper
+        [2.95, w + 2 * pin_barb_out,    0,    pin_z, pin_chamfer], // Barb 2 peak
+        [3.60, w,                       0,    pin_z, pin_chamfer], // Barb 2 gentle +Y entry taper
+        [3.90, w,                       0,    pin_z, pin_chamfer], // Tip taper start
+        [4.60, 0.85,                    0,    0.90,  0.20],        // Narrowed lead-in on bed Z = 0
+        [pin_shaft_len, 0.65,           0.20, 0.80,  0.20]         // 45° bottom nose bevel (zero overhang > 45°)
+    ];
+
+    union() {
+        // Head cap (Y = 0 .. pin_head_h) with chamfered Y = 0 corners
+        linear_extrude(height = pin_z)
+            polygon(points = [
+                [-hw + hc, 0],
+                [ hw - hc, 0],
+                [ hw,      hc],
+                [ hw,      y0],
+                [-hw,      y0],
+                [-hw,      hc]
+            ]);
+
+        // Shaft lofted via pairwise hull() across consecutive octagonal stations
+        for (i = [0 : len(stations) - 2]) {
+            s0 = stations[i];
+            s1 = stations[i + 1];
+            hull() {
+                oct_slice(y0 + s0[0], s0[1], s0[2], s0[3], s0[4]);
+                oct_slice(y0 + s1[0], s1[1], s1[2], s1[3], s1[4]);
+            }
+        }
+    }
+}
+
+// Position a flat-printed pin vertically inserted into corner hole (x, y) through mock PCB
+module installed_pin_at(x, y, w = pin_w_M, ang = 0) {
+    translate([x, y, total_h + mock_pcb_t + pin_head_h])
+        rotate([0, 0, ang])
+            rotate([-90, 0, 0])
+                translate([0, 0, -pin_z / 2])
+                    press_fit_pin(w);
+}
+
+// Reference 1.6 mm PCB with Ø2.2 mm corner mounting holes for assembly/section verification
+module mock_pcb() {
+    translate([0, 0, total_h])
+        linear_extrude(height = mock_pcb_t)
+            difference() {
+                rounded_rect_2d(outer_x, outer_y, outer_r);
+                for (sx = [-1, 1], sy = [-1, 1]) {
+                    translate([sx * boss_x, sy * boss_y])
+                        circle(d = mock_pcb_hole_d);
+                }
+            }
+}
+
+// ============================================================================
 // Part Dispatcher
 // ============================================================================
 if (part == "case") {
     fingerprint_case(with_magnets = use_magnets);
 } else if (part == "case_orig") {
     fingerprint_case(with_magnets = false);
+} else if (part == "pin" || part == "pin_M") {
+    press_fit_pin(pin_w_M);
+} else if (part == "pin_S") {
+    press_fit_pin(pin_w_S);
+} else if (part == "pin_L") {
+    press_fit_pin(pin_w_L);
+} else if (part == "pin_4pack") {
+    for (ix = [-0.5, 0.5], iy = [-0.5, 0.5]) {
+        translate([ix * 7.0, iy * 9.0 - (pin_head_h + pin_shaft_len) / 2, 0])
+            press_fit_pin(pin_w_M);
+    }
+} else if (part == "assembly") {
+    fingerprint_case(with_magnets = use_magnets);
+    %color([0.1, 0.55, 0.25, 0.45]) mock_pcb();
+    for (sx = [-1, 1], sy = [-1, 1]) {
+        color([0.95, 0.45, 0.15])
+            installed_pin_at(sx * boss_x, sy * boss_y, pin_w_M, 0);
+    }
 } else if (part == "section_x") {
     difference() {
         fingerprint_case(with_magnets = use_magnets);
@@ -227,6 +360,38 @@ if (part == "case") {
         fingerprint_case(with_magnets = use_magnets);
         translate([-50, magnet_y - 50, -5])
             cube([100, 50, 30]); // Cut right through Y = magnet_y
+    }
+} else if (part == "section_pin") {
+    difference() {
+        union() {
+            fingerprint_case(with_magnets = use_magnets);
+            color([0.1, 0.55, 0.25]) mock_pcb();
+            for (sx = [-1, 1], sy = [-1, 1]) {
+                color([0.95, 0.45, 0.15])
+                    installed_pin_at(sx * boss_x, sy * boss_y, pin_w_M, 0);
+            }
+        }
+        translate([-50, boss_y - 100, -5])
+            cube([100, 100, 30]); // Keep Y >= boss_y, bisecting +Y corner holes & pins
+    }
+} else if (part == "check_pcb_interference") {
+    intersection() {
+        mock_pcb();
+        union() {
+            for (sx = [-1, 1], sy = [-1, 1]) {
+                installed_pin_at(sx * boss_x, sy * boss_y, pin_w_L, 0);
+            }
+        }
+    }
+} else if (part == "check_bottom_clearance") {
+    intersection() {
+        translate([-20, -15, 0])
+            cube([40, 30, base_h + 0.1]);
+        union() {
+            for (sx = [-1, 1], sy = [-1, 1]) {
+                installed_pin_at(sx * boss_x, sy * boss_y, pin_w_L, 0);
+            }
+        }
     }
 } else {
     assert(false, str("Unknown part: ", part));

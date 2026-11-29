@@ -8,6 +8,22 @@
     {
       "output": "stl/fingerprint_case_orig.stl",
       "defines": { "part": "case_orig" }
+    },
+    {
+      "output": "stl/pin_M_default.stl",
+      "defines": { "part": "pin_M" }
+    },
+    {
+      "output": "stl/pin_S_loose.stl",
+      "defines": { "part": "pin_S" }
+    },
+    {
+      "output": "stl/pin_L_tight.stl",
+      "defines": { "part": "pin_L" }
+    },
+    {
+      "output": "stl/pin_4pack_M.stl",
+      "defines": { "part": "pin_4pack" }
     }
   ],
   "previews": [
@@ -41,6 +57,25 @@
       "output": "preview/section_x.png",
       "defines": { "part": "section_x" },
       "camera": "0,-80,3.6,0,0,3.6",
+      "projection": "ortho",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/pin_iso.png",
+      "defines": { "part": "pin_M" },
+      "camera": "8,-7,7,0,3,0.6",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/assembly_pins.png",
+      "defines": { "part": "assembly" },
+      "camera": "45,-40,42,0,0,4",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/section_pin.png",
+      "defines": { "part": "section_pin" },
+      "camera": "0,-80,4.5,0,10,4.5",
       "projection": "ortho",
       "imgsize": "900,700"
     }
