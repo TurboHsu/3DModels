@@ -1,28 +1,30 @@
 {
-  "scad": "fingerprint_module_case.scad",
-  "stls": [
+  "backend": "build123d",
+  "entry": "fingerprint_module_case.py",
+  "formats": ["step"],
+  "parts": [
     {
-      "output": "stl/fingerprint_case_magnet.stl",
+      "name": "fingerprint_case_magnet",
       "defines": { "part": "case" }
     },
     {
-      "output": "stl/fingerprint_case_orig.stl",
+      "name": "fingerprint_case_orig",
       "defines": { "part": "case_orig" }
     },
     {
-      "output": "stl/pin_M_default.stl",
+      "name": "pin_M_default",
       "defines": { "part": "pin_M" }
     },
     {
-      "output": "stl/pin_S_loose.stl",
+      "name": "pin_S_loose",
       "defines": { "part": "pin_S" }
     },
     {
-      "output": "stl/pin_L_tight.stl",
+      "name": "pin_L_tight",
       "defines": { "part": "pin_L" }
     },
     {
-      "output": "stl/pin_4pack_M.stl",
+      "name": "pin_4pack_M",
       "defines": { "part": "pin_4pack" }
     }
   ],
