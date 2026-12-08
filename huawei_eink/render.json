@@ -1,20 +1,22 @@
 {
-  "scad": "huawei_eink.scad",
-  "stls": [
+  "backend": "build123d",
+  "entry": "huawei_eink.py",
+  "formats": ["step"],
+  "parts": [
     {
-      "output": "stl/case_front.stl",
+      "name": "case_front",
       "defines": { "part": "case_front" }
     },
     {
-      "output": "stl/case_back.stl",
+      "name": "case_back",
       "defines": { "part": "case_back" }
     },
     {
-      "output": "stl/dock_body.stl",
+      "name": "dock_body",
       "defines": { "part": "dock_body" }
     },
     {
-      "output": "stl/dock_bottom.stl",
+      "name": "dock_bottom",
       "defines": { "part": "dock_bottom" }
     }
   ],
