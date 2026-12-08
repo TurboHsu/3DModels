@@ -1,12 +1,14 @@
 {
-  "scad": "usb_a_dc_switch.scad",
-  "stls": [
+  "backend": "build123d",
+  "entry": "usb_a_dc_switch.py",
+  "formats": ["step"],
+  "parts": [
     {
-      "output": "stl/body.stl",
+      "name": "body",
       "defines": { "part": "body" }
     },
     {
-      "output": "stl/lid.stl",
+      "name": "lid",
       "defines": { "part": "lid" }
     }
   ],
