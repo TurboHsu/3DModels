@@ -1,19 +1,13 @@
 #!/usr/bin/env python3
-"""Render OpenSCAD models into STL files and PNG preview images.
-
-Reads OpenSCAD CLI path from:
-  1. --openscad CLI argument
-  2. OPENSCAD_CLI / OPENSCAD environment variable
-  3. Root .env (OPENSCAD_CLI=... or OPENSCAD=...)
-  4. Common system paths / PATH
-
-Reads per-model targets from <model_dir>/render.json (falls back to defaults if absent).
+"""Render build123d (and legacy OpenSCAD) models into STEP/STL/3MF and PNG previews.
 
 Usage:
-  python scripts/render.py <model_dir>
-  python scripts/render.py --all
-  python scripts/render.py <model_dir> --stl-only
-  python scripts/render.py <model_dir> --preview-only
+  uv run render <model_dir>
+  uv run render --all
+  uv run render <model_dir> --formats step,stl
+  uv run render <model_dir> --formats step,3mf
+  uv run render <model_dir> --export-only
+  uv run render <model_dir> --preview-only
 """
 
 from __future__ import annotations
@@ -21,14 +15,22 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+from scripts.cad_common import (
+    REPO_ROOT,
+    build_part,
+    check_shape_geometry,
+    discover_model_dirs,
+    export_shape,
+    render_preview_png,
+)
+
+DEFAULT_FORMATS = ["step"]
 
 DEFAULT_PREVIEWS = [
     {
@@ -48,6 +50,12 @@ DEFAULT_PREVIEWS = [
         "projection": "ortho",
         "imgsize": "900,700",
     },
+]
+
+STRICT_FLAGS = [
+    "--hardwarnings",
+    "--check-parameters=true",
+    "--check-parameter-ranges=true",
 ]
 
 
@@ -107,13 +115,6 @@ def format_define(key: str, val: Any) -> str:
     return f'{key}="{escaped}"'
 
 
-STRICT_FLAGS = [
-    "--hardwarnings",
-    "--check-parameters=true",
-    "--check-parameter-ranges=true",
-]
-
-
 def run_openscad(openscad: str, args: list[str], parse_summary: bool = False) -> None:
     cmd = [openscad, *args]
     print("  >", " ".join(f'"{c}"' if " " in c else c for c in cmd))
@@ -149,43 +150,97 @@ def run_openscad(openscad: str, args: list[str], parse_summary: bool = False) ->
             pass
 
 
-def discover_models() -> list[Path]:
-    models: list[Path] = []
-    for entry in sorted(REPO_ROOT.iterdir()):
-        if not entry.is_dir() or entry.name.startswith(".") or entry.name == "scripts":
-            continue
-        if list(entry.glob("*.scad")):
-            models.append(entry)
-    return models
-
-
 def resolve_config(model_dir: Path) -> dict[str, Any]:
     manifest = model_dir / "render.json"
     if manifest.is_file():
         return json.loads(manifest.read_text(encoding="utf-8"))
 
+    py_files = sorted(model_dir.glob("*.py"))
+    if py_files:
+        preferred = model_dir / f"{model_dir.name}.py"
+        entry = preferred if preferred.is_file() else py_files[0]
+        return {
+            "backend": "build123d",
+            "entry": entry.name,
+            "formats": DEFAULT_FORMATS,
+            "parts": [{"name": entry.stem}],
+            "previews": DEFAULT_PREVIEWS,
+        }
+
     scad_files = sorted(model_dir.glob("*.scad"))
     if not scad_files:
-        raise FileNotFoundError(f"No .scad files found in {model_dir}")
+        raise FileNotFoundError(f"No render.json, .py, or .scad found in {model_dir}")
 
     preferred = model_dir / f"{model_dir.name}.scad"
     scad_file = preferred if preferred.is_file() else scad_files[0]
     return {
+        "backend": "openscad",
         "scad": scad_file.name,
         "stls": [{"output": f"stl/{scad_file.stem}.stl"}],
         "previews": DEFAULT_PREVIEWS,
     }
 
 
-def render_model(
-    openscad: str, model_dir: Path, do_stl: bool, do_preview: bool, strict: bool = True
+def render_build123d_model(
+    model_dir: Path,
+    cfg: dict[str, Any],
+    *,
+    do_export: bool,
+    do_preview: bool,
+    formats_override: list[str] | None,
 ) -> None:
-    print(f"\n=== {model_dir.name} ===")
-    cfg = resolve_config(model_dir)
+    entry = cfg.get("entry", f"{model_dir.name}.py")
+    formats = formats_override or cfg.get("formats", DEFAULT_FORMATS)
+    parts = cfg.get("parts", [])
+
+    if do_export:
+        for item in parts:
+            name = item["name"]
+            defines = item.get("defines", {})
+            item_entry = item.get("entry", entry)
+            item_formats = formats_override or item.get("formats", formats)
+            print(f"  > build123d {item_entry} -> {name} {defines or ''} [{','.join(item_formats)}]")
+            shape = build_part(model_dir, item_entry, defines)
+            metrics = check_shape_geometry(shape)
+            print(
+                f"    Geometry: valid={metrics['valid']} solids={metrics['solids']} "
+                f"vol={metrics['volume']}mm^3 size={metrics['size']} Z_min={metrics['z_min']:.3f}"
+            )
+            if not metrics["valid"]:
+                raise RuntimeError(f"Invalid B-Rep geometry detected for {name}!")
+            written = export_shape(shape, model_dir, name, item_formats)
+            for p in written:
+                print(f"    Wrote: {p.relative_to(model_dir)}")
+
+    if do_preview:
+        for item in cfg.get("previews", []):
+            item_entry = item.get("entry", entry)
+            defines = item.get("defines", {})
+            out_path = model_dir / item["output"]
+            print(f"  > preview {item_entry} -> {item['output']} {defines or ''}")
+            shape = build_part(model_dir, item_entry, defines)
+            render_preview_png(
+                shape,
+                out_path,
+                camera=item.get("camera"),
+                projection=item.get("projection"),
+                imgsize=item.get("imgsize", "900,700"),
+            )
+
+
+def render_openscad_model(
+    openscad: str,
+    model_dir: Path,
+    cfg: dict[str, Any],
+    *,
+    do_export: bool,
+    do_preview: bool,
+    strict: bool,
+) -> None:
     default_scad = model_dir / cfg["scad"]
     strict_args = list(STRICT_FLAGS) if strict else []
 
-    if do_stl:
+    if do_export:
         for item in cfg.get("stls", []):
             scad_path = model_dir / item.get("scad", cfg["scad"])
             out_path = model_dir / item["output"]
@@ -218,32 +273,64 @@ def render_model(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Render OpenSCAD STLs and PNG previews.")
+    parser = argparse.ArgumentParser(description="Render build123d / OpenSCAD models and PNG previews.")
     parser.add_argument("models", nargs="*", help="Model directory name(s) to render.")
     parser.add_argument("--all", action="store_true", help="Render all model directories.")
-    parser.add_argument("--stl-only", action="store_true", help="Only export STL files.")
+    parser.add_argument(
+        "--formats",
+        "-f",
+        default=None,
+        help="Comma-separated export formats for build123d: step, stl, 3mf (e.g. step,stl or step,3mf).",
+    )
+    parser.add_argument("--export-only", "--stl-only", dest="export_only", action="store_true", help="Only export CAD/mesh files.")
     parser.add_argument("--preview-only", action="store_true", help="Only render PNG previews.")
     parser.add_argument("--no-strict", action="store_true", help="Disable strict OpenSCAD warning/parameter checks.")
-    parser.add_argument("--openscad", default=None, help="Explicit OpenSCAD CLI path.")
+    parser.add_argument("--openscad", default=None, help="Explicit OpenSCAD CLI path (for legacy .scad models).")
     args = parser.parse_args()
 
     if not args.all and not args.models:
         parser.error("Specify one or more model directories, or pass --all.")
-    if args.stl_only and args.preview_only:
-        parser.error("Cannot combine --stl-only and --preview-only.")
+    if args.export_only and args.preview_only:
+        parser.error("Cannot combine --export-only and --preview-only.")
 
-    openscad = find_openscad(args.openscad)
-    print(f"Using OpenSCAD: {openscad}")
+    formats_override = (
+        [f.strip().lower() for f in args.formats.split(",") if f.strip()]
+        if args.formats
+        else None
+    )
 
-    targets = discover_models() if args.all else [REPO_ROOT / m for m in args.models]
-    do_stl = not args.preview_only
-    do_preview = not args.stl_only
+    targets = discover_model_dirs() if args.all else [REPO_ROOT / m for m in args.models]
+    do_export = not args.preview_only
+    do_preview = not args.export_only
 
+    openscad_path: str | None = None
     for target in targets:
         if not target.is_dir():
             print(f"Error: model directory not found: {target}", file=sys.stderr)
             return 1
-        render_model(openscad, target, do_stl=do_stl, do_preview=do_preview, strict=not args.no_strict)
+        print(f"\n=== {target.name} ===")
+        cfg = resolve_config(target)
+        backend = cfg.get("backend", "openscad")
+        if backend == "build123d":
+            render_build123d_model(
+                target,
+                cfg,
+                do_export=do_export,
+                do_preview=do_preview,
+                formats_override=formats_override,
+            )
+        else:
+            if openscad_path is None:
+                openscad_path = find_openscad(args.openscad)
+                print(f"Using OpenSCAD: {openscad_path}")
+            render_openscad_model(
+                openscad_path,
+                target,
+                cfg,
+                do_export=do_export,
+                do_preview=do_preview,
+                strict=not args.no_strict,
+            )
 
     print("\nDone.")
     return 0

@@ -7,11 +7,16 @@
 !**/ref/
 !**/ref/**
 
-# Exclude all 3D mesh files everywhere (including ref_*.stl / ref/*.stl)
+# Exclude all 3D mesh & CAD export files everywhere (including ref_*.stl / ref/*.stl)
 *.stl
+*.step
+*.stp
 *.3mf
 *.obj
 *.SLDPRT
+
+# Temporary migration baseline
+_baseline/
 
 # Machine-local config & preferences (see .env.example and LOCAL.md.example)
 .env

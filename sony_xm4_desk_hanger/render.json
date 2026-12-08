@@ -1,24 +1,30 @@
 {
-  "scad": "sony_xm4_desk_hanger.scad",
-  "stls": [
+  "backend": "build123d",
+  "entry": "sony_xm4_desk_hanger.py",
+  "formats": ["step"],
+  "parts": [
     {
-      "output": "stl/sony_xm4_desk_hanger.stl"
+      "name": "sony_xm4_desk_hanger",
+      "defines": { "part": "default" }
     }
   ],
   "previews": [
     {
       "output": "preview/iso.png",
+      "defines": { "part": "default" },
       "camera": "130,-95,115,10,8,17",
       "imgsize": "900,700"
     },
     {
       "output": "preview/side.png",
+      "defines": { "part": "default" },
       "camera": "10,8,200,10,8,17",
       "projection": "ortho",
       "imgsize": "900,700"
     },
     {
       "output": "preview/front.png",
+      "defines": { "part": "default" },
       "camera": "220,5,17,10,5,17",
       "projection": "ortho",
       "imgsize": "900,700"

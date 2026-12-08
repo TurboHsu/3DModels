@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "printer-models"
+version = "0.1.0"
+description = "Parametric 3D-printable models built with build123d"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "build123d>=0.8.0",
+    "yacv-server>=0.9.0",
+    "trimesh>=4.4.0",
+    "rtree>=1.2.0",
+    "scipy>=1.13.0",
+    "numpy>=1.26.0",
+    "pyvista>=0.44.0",
+]
+
+[project.scripts]
+render = "scripts.render:main"
+preview = "scripts.preview:main"
+verify-eq = "scripts.verify_equivalence:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["scripts"]
