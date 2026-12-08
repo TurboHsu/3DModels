@@ -1,24 +1,26 @@
 {
-  "scad": "screen_fan_mount.scad",
-  "stls": [
+  "backend": "build123d",
+  "entry": "screen_fan_mount.py",
+  "formats": ["step"],
+  "parts": [
     {
-      "output": "stl/indoor_plate.stl",
+      "name": "indoor_plate",
       "defines": { "part": "indoor" }
     },
     {
-      "output": "stl/indoor_plate_lean.stl",
+      "name": "indoor_plate_lean",
       "defines": { "part": "indoor", "wall_th": 4.5 }
     },
     {
-      "output": "stl/outdoor_plate_elbow.stl",
+      "name": "outdoor_plate_elbow",
       "defines": { "part": "outdoor", "outdoor_kind": "flat_elbow" }
     },
     {
-      "output": "stl/outdoor_plate_hose75.stl",
+      "name": "outdoor_plate_hose75",
       "defines": { "part": "outdoor", "outdoor_kind": "spigot" }
     },
     {
-      "output": "stl/fan_cover.stl",
+      "name": "fan_cover",
       "defines": { "part": "cover" }
     }
   ],
