@@ -65,9 +65,9 @@ PARAMS: dict[str, Any] = {
     "pogo_body_l": 28.7,      # Main black PA9T body length (excl. ears)
     "pogo_total_l": 35.2,     # Total length incl. both ears
     "pogo_body_w": 4.5,       # Front-to-back body thickness
-    "pogo_body_h": 3.9,       # Mating face to rear of ears/body
-    "pogo_ear_t": 2.95,       # Ear flange depth from rear of body (measured: 0.95 mm front step)
-    "pogo_shoulder_d": 0.95,  # Front retention shoulder thickness before ears (verified on print)
+    "pogo_body_h": 3.9,       # Mating face to rear of center body
+    "pogo_ear_step": 2.0,     # Exact measured distance: mating face to front of ears
+    "pogo_ear_t": 1.0,        # Exact measured ear flange thickness
     "pogo_fit_clear_xy": 0.35,
     "pogo_ear_clear_l": 0.50,
     "pogo_fit_clear_z": 0.25,
@@ -109,7 +109,7 @@ PARAMS: dict[str, Any] = {
     "dock_backrest_clear": 0.25,
     "dock_rear_h": 12.5,      # Vertical rear face height (houses USB-C port)
     "dock_wall_t": 3.0,
-    "dock_pogo_protrude": 0.10,  # Slight proud seating (+0.1 mm absorbs underside support roughness)
+    "dock_pogo_protrude": 0.15,  # +0.15 mm proud seating (absorbs underside support roughness -> flush/proud)
     # ESP32-C3 Mini Pro
     "esp_len": 25.5,
     "esp_w": 18.0,
@@ -400,27 +400,28 @@ def _build_case_front(p: dict[str, Any], d: dict[str, float]) -> Part:
 
     # 5. Bottom chin: centered 8-pin magnetic Pogo-Pin female pocket + ear trap + wire channel
     y_bot = d["case_y_bot"]
-    y_ear_front = y_bot + p["pogo_shoulder_d"]
-    y_ear_back = y_bot + d["pogo_pocket_d"]
+    y_ear_front = y_bot + p["pogo_ear_step"] - 0.05  # 1.95 mm solid pull-out shoulder (mating face +0.05 flush)
+    y_ear_back = y_bot + p["pogo_ear_step"] + p["pogo_ear_t"] + 0.15  # 3.15 mm positive backstop behind 1.0 mm ears
+    y_body_back = y_bot + d["pogo_pocket_d"]  # 4.15 mm pocket for center rear body
     z_pogo_bot = d["pogo_z_bot"]
     z_cut_h = d["case_t"] - z_pogo_bot + 1.0
 
-    # 5a. Bottom mating aperture (open to +Z for zero overhang; rear closed flush by case_back tab)
+    # 5a. Bottom mating aperture & center body cavity (open to +Z for zero overhang; rear closed flush by case_back tab)
     cuts.append(
         Location((-d["pogo_slot_l"] / 2.0, y_bot - 1.0, z_pogo_bot))
-        * Box(d["pogo_slot_l"], p["pogo_shoulder_d"] + 1.1, z_cut_h, align=(Align.MIN, Align.MIN, Align.MIN))
+        * Box(d["pogo_slot_l"], d["pogo_pocket_d"] + 1.0, z_cut_h, align=(Align.MIN, Align.MIN, Align.MIN))
     )
 
-    # 5b. Internal ear pocket behind the 2.5 mm front pull-out shoulders
+    # 5b. Internal ear slot tightly capturing the 1.0 mm ears between y_ear_front (1.95) and y_ear_back (3.15)
     cuts.append(
         Location((-d["pogo_ear_slot_l"] / 2.0, y_ear_front, z_pogo_bot))
-        * Box(d["pogo_ear_slot_l"], d["pogo_pocket_d"] - p["pogo_shoulder_d"], z_cut_h, align=(Align.MIN, Align.MIN, Align.MIN))
+        * Box(d["pogo_ear_slot_l"], y_ear_back - y_ear_front, z_cut_h, align=(Align.MIN, Align.MIN, Align.MIN))
     )
 
     # 5c. Wire pass-through channel behind the screen glass (keeps 1.1 mm glass stop ledge at Z < 2.15)
     z_wire_ch = p["front_face_t"] + p["screen_t"] + d["acrylic_t"] + 0.15
     cuts.append(
-        Location((-p["pogo_wire_ch_w"] / 2.0, y_ear_back - 0.2, z_wire_ch))
+        Location((-p["pogo_wire_ch_w"] / 2.0, y_body_back - 0.2, z_wire_ch))
         * Box(p["pogo_wire_ch_w"], p["glass_stop_wall"] + 1.0, d["case_t"] - z_wire_ch + 1.0, align=(Align.MIN, Align.MIN, Align.MIN))
     )
 
@@ -449,7 +450,7 @@ def _build_case_back(p: dict[str, Any], d: dict[str, float]) -> Part:
 
     adds: list[Part] = []
 
-    # 1. Flush bottom rear closure tab covering the case_front pogo cutout & ear-step relief
+    # 1. Flush bottom rear closure tab covering the case_front pogo cutout
     tab_w = d["pogo_slot_l"] - 0.30
     tab_y_end = d["case_y_mid_base"] - d["case_y_bot"]  # maps to yf = case_y_bot
     tab_y_start = d["back_h"] / 2.0 - 0.8
@@ -461,18 +462,9 @@ def _build_case_back(p: dict[str, Any], d: dict[str, float]) -> Part:
     tab_ch_cut = Location((0, tab_y_end, 0)) * _extrude_yz_poly([(-0.45, -0.1), (0.2, -0.1), (0.2, 0.55)], tab_w + 1.0)
     adds.append(tab - tab_ch_cut)
 
-    # Side wing extensions covering the small ear-pocket step when pogo_shoulder_d < rim_wall
-    ear_tab_y_end = d["case_y_mid_base"] - (d["case_y_bot"] + p["pogo_shoulder_d"] + 0.15)
-    if ear_tab_y_end > d["back_h"] / 2.0:
-        ear_tab_w = d["pogo_ear_slot_l"] - 0.30
-        adds.append(
-            Location((-ear_tab_w / 2.0, tab_y_start, 0.0))
-            * Box(ear_tab_w, ear_tab_y_end - tab_y_start, p["back_plate_t"], align=(Align.MIN, Align.MIN, Align.MIN))
-        )
-
-    # 2. Gentle ear clamping pads (hold 4.5 mm pogo snug with ~0.10 mm clearance)
-    ear_pad_y0 = d["case_y_mid_base"] - (d["case_y_bot"] + d["pogo_pocket_d"] - 0.15)
-    ear_pad_y1 = d["case_y_mid_base"] - (d["case_y_bot"] + p["pogo_shoulder_d"] + 0.15)
+    # 2. Gentle ear clamping pads (hold 4.5 mm pogo snug with ~0.10 mm clearance over the 1.0 mm ears)
+    ear_pad_y0 = d["case_y_mid_base"] - (d["case_y_bot"] + p["pogo_ear_step"] + p["pogo_ear_t"] + 0.05)
+    ear_pad_y1 = d["case_y_mid_base"] - (d["case_y_bot"] + p["pogo_ear_step"])
     for sx in (-1.0, 1.0):
         adds.append(
             Location((sx * 16.0 - 1.3, ear_pad_y0, p["back_plate_t"] - 0.01))
@@ -671,14 +663,14 @@ def _build_dock_body(p: dict[str, Any], d: dict[str, float]) -> Part:
     )
 
     # 4. Male Pogo-Pin aperture + internal ear pocket in the 12-deg landing pad
-    # Mating face sits at z_slab = +dock_pogo_protrude; ears start 2.5 mm below mating face
-    z_ear_step = p["dock_pogo_protrude"] - p["pogo_shoulder_d"]
+    # Mating face sits at z_slab = +dock_pogo_protrude; ears start exact 2.0 mm below mating face
+    z_ear_step = p["dock_pogo_protrude"] - p["pogo_ear_step"]
 
     # 4a. Top aperture for main black body (29.05 x 4.75 mm)
     cuts.append(
         slab_loc
         * Location((-d["pogo_slot_l"] / 2.0, pogo_y_in_slab - d["pogo_slot_w"] / 2.0, z_ear_step - 0.1))
-        * Box(d["pogo_slot_l"], d["pogo_slot_w"], p["pogo_shoulder_d"] + 3.0, align=(Align.MIN, Align.MIN, Align.MIN))
+        * Box(d["pogo_slot_l"], d["pogo_slot_w"], p["pogo_ear_step"] + 3.0, align=(Align.MIN, Align.MIN, Align.MIN))
     )
 
     # 4b. Underside internal ear pocket (35.70 x 4.75 mm, open downward into cavity)
@@ -792,10 +784,11 @@ def _build_dock_bottom(p: dict[str, Any], d: dict[str, float]) -> Part:
     adds.append(rail_outer - rail_inner)
 
     # 3. Tool-free Male Pogo-Pin ear-support pillars!
-    # Rise vertically from dock_bottom and terminate cleanly along the tilted ear back face
+    # Rise vertically from dock_bottom and terminate right against the back of the 1.0 mm ears
+    # (ear front = -pogo_ear_step, ear back = -(pogo_ear_step + pogo_ear_t) = -3.0 mm below mating face)
     slab_loc = _dock_slab_loc(p)
     pogo_y_in_slab = -d["case_t"] / 2.0 + d["pogo_z_center"]
-    z_ear_back = p["dock_pogo_protrude"] - p["pogo_body_h"] - 0.15  # 0.15 mm assembly clearance
+    z_ear_back = p["dock_pogo_protrude"] - (p["pogo_ear_step"] + p["pogo_ear_t"]) - 0.10  # 0.10 mm snug clearance
 
     # Half-space above the ear back face in slab_loc used to trim pillar tops cleanly at 12 deg
     trim_above = slab_loc * Location((0.0, 0.0, z_ear_back)) * Box(60.0, 40.0, 20.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
@@ -831,8 +824,9 @@ def _make_pogo_ghost(p: dict[str, Any], is_male: bool) -> Compound:
     et = p["pogo_ear_t"]
 
     # Main stadium body: mating face at Z = 0, extends downward to Z = -bh
+    # Ears sit from Z = -(pogo_ear_step + pogo_ear_t) to Z = -pogo_ear_step (2.0 mm below mating face, 1.0 mm thick)
     body = Location((0, 0, -bh)) * extrude(_stadium_face(bl, bw), amount=bh)
-    ears = Location((0, 0, -bh)) * extrude(_stadium_face(tl, bw - 0.6), amount=et)
+    ears = Location((0, 0, -(p["pogo_ear_step"] + et))) * extrude(_stadium_face(tl, bw - 0.6), amount=et)
     housing = body + ears
     housing.color = Color(0.12, 0.12, 0.14, 1.0)
     housing.label = "pogo_male_body" if is_male else "pogo_female_body"
