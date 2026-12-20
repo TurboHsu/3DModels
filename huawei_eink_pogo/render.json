@@ -1,0 +1,79 @@
+{
+  "backend": "build123d",
+  "entry": "huawei_eink_pogo.py",
+  "formats": ["step"],
+  "parts": [
+    {
+      "name": "case_front",
+      "defines": { "part": "case_front" }
+    },
+    {
+      "name": "case_back",
+      "defines": { "part": "case_back" }
+    },
+    {
+      "name": "dock_body",
+      "defines": { "part": "dock_body" }
+    },
+    {
+      "name": "dock_bottom",
+      "defines": { "part": "dock_bottom" }
+    }
+  ],
+  "previews": [
+    {
+      "output": "preview/assembly_iso.png",
+      "defines": { "part": "assembly" },
+      "camera": "135,-150,105,0,0,52",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/assembly_back.png",
+      "defines": { "part": "assembly" },
+      "camera": "-115,155,95,0,0,48",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/assembly_cutaway.png",
+      "defines": { "part": "assembly_cutaway" },
+      "camera": "140,-20,45,0,0,30",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/assembly_cutaway_ear.png",
+      "defines": { "part": "assembly_cutaway_ear" },
+      "camera": "135,-18,40,12,-6,18",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/case_front.png",
+      "defines": { "part": "case_front" },
+      "camera": "90,-115,120,0,-2,3",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/case_back.png",
+      "defines": { "part": "case_back" },
+      "camera": "90,-115,120,0,0,3",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/dock_body.png",
+      "defines": { "part": "dock_body" },
+      "camera": "85,-95,75,0,0,12",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/dock_body_bottom.png",
+      "defines": { "part": "dock_body" },
+      "camera": "75,-85,-75,0,0,10",
+      "imgsize": "900,700"
+    },
+    {
+      "output": "preview/dock_bottom.png",
+      "defines": { "part": "dock_bottom" },
+      "camera": "75,-90,75,0,0,5",
+      "imgsize": "900,700"
+    }
+  ]
+}
