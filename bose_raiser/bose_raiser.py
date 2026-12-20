@@ -1,17 +1,19 @@
-"""Bose Speaker Elevated Angled Riser (30mm Front Height, 8° Tilt, Bamboo-Jade Aesthetic).
+"""Bose Speaker Elevated Angled Riser (30mm Front Height, 8° Tilt, Bamboo-Jade Edition).
 
 Parametric redesign inspired by bose_raiser.stl:
 - Preserves the exact top deck span (140mm outer / 125.2mm flat), 60mm depth,
   8.0° upward acoustic tilt, and 26.565° (1:2) leg splay of the original stand.
-- Raises front height to 30.0mm (rear height ~21.65mm) above the desk.
-- Aesthetic & functional upgrades tailored for bamboo-green / translucent PETG:
-  1. Tapered crown-arch bridge underside (6.2mm shoulders -> 5.0mm mid-span) for
-     architectural lightness and pure concentric-wall print translucency.
-  2. Floating side-leg bridge arches (4 sculpted feet, cable pass-through,
-     <= 30° print overhang, 100% support-free).
-  3. Five slender bamboo-leaf top light louvers with 45° self-supporting tips.
-  4. Crisp 45° prism framing chamfers on front/rear faces (zero elephant foot,
-     jade-like specular highlights).
+- Raises front height to 30.0mm (rear height ~21.8mm) above the desk.
+- Soft rounded bamboo-jade aesthetic & FDM optimization:
+  1. Full rounded-fillet silhouette throughout: R2.0mm 45°-clipped front fillet
+     (starts at 45° on Z=0 bed -> looks 100% pebble-rounded with zero overhang
+     curl or elephant foot!) + R1.6mm full rear fillet + R1.0mm side arch fillets.
+  2. Tapered crown-arch bridge underside (6.2mm shoulders -> 5.0mm mid-span) for
+     architectural lightness and pure concentric-wall translucency in PETG.
+  3. Flowing floating side-leg bridge arches (R8.5mm sweeping curves, 4 sculpted
+     feet, cable pass-through, ~30° ramp overhang, 100% support-free).
+  4. Five smooth elliptical-rounded capsule louvers (no sharp corners, minimal
+     top crest for clean support-free upright printing).
 - Default exported part sits upright on the front face (Z = 0) for 100%
   support-free printing with continuous load-path perimeters.
 """
@@ -53,28 +55,28 @@ PARAMS: dict[str, Any] = {
     "wall_t": 6.2,              # Leg & shoulder thickness (prints solid with 7-8 walls)
     "crown_arch_rise": 1.2,     # Gentle underside bridge crown rise (center t = 5.0mm)
     "outer_corner_r": 12.0,     # Outer shoulder bend radius (matches ref R12)
-    "inner_corner_r": 7.5,      # Inner shoulder bend radius
-    # Floating Side-Leg Arch Cutout (architectural bridge feet + cable pass-through)
+    "inner_corner_r": 8.0,      # Inner shoulder bend radius
+    # Floating Side-Leg Arch Cutout (flowing bridge feet + cable pass-through)
     "side_arch_h": 9.0,         # Clear arch height above desk (0 = solid side walls)
-    "foot_front_len": 13.0,     # Front foot contact length on desk
-    "foot_rear_len": 12.5,      # Rear foot contact length on desk
-    "side_arch_ramp_f": 10.5,   # Front ramp horizontal run (desk coords)
-    "side_arch_ramp_r": 11.5,   # Rear ramp horizontal run (~30 deg print overhang!)
-    "side_arch_r": 6.5,         # Sweeping upper arch rounding radius
-    "side_arch_foot_r": 2.8,    # Smooth lower foot-to-arch transition radius
-    # Top Deck Bamboo-Leaf Light Louvers (0 = solid top deck)
-    "slot_count": 5,            # Number of slender bamboo-leaf light slots
-    "slot_w": 5.4,              # Individual slot width
-    "slot_len": 36.0,           # Slot overall length along depth
+    "foot_front_len": 12.5,     # Front foot contact length on desk
+    "foot_rear_len": 12.0,      # Rear foot contact length on desk
+    "side_arch_ramp_f": 11.0,   # Front ramp horizontal run (desk coords)
+    "side_arch_ramp_r": 12.0,   # Rear ramp horizontal run (~29 deg print overhang!)
+    "side_arch_r": 8.5,         # Sweeping upper arch rounding radius
+    "side_arch_foot_r": 3.2,    # Smooth lower foot-to-arch transition radius
+    # Top Deck Smooth Rounded Capsule Louvers (0 = solid top deck)
+    "slot_count": 5,            # Number of slender rounded capsule light slots
+    "slot_w": 5.2,              # Individual slot width
+    "slot_len": 35.0,           # Slot overall length along depth
     "slot_pitch": 20.5,         # Center-to-center spacing along width
-    "slot_gable_deg": 36.0,     # Self-supporting leaf tip half-angle from +Z (<=38 deg for clean PETG)
-    "slot_tip_r": 0.0,          # Crisp pointed bamboo-leaf tips (0 = zero horizontal overhang!)
-    "slot_shoulder_r": 3.0,     # Smooth blending at slot shoulders
-    # Prism Chamfers & Tactile Edge Finishing
-    "face_chamfer": 1.0,        # 45-deg prism chamfer on front (Z=0) & rear (Z=depth) edges
-    "slot_chamfer": 0.5,        # Crisp bevel around top/bottom of bamboo-leaf slots
-    "arch_edge_chamfer": 0.65,  # Clean 45-deg bevel on side arch cutout edges (avoids fillet overhang)
-    "foot_chamfer": 0.5,        # Subtle bevel on bottom foot edges
+    "slot_end_stretch": 1.45,   # Tall-arch elliptical end aspect (>1 = softer & steeper for FDM!)
+    # Smooth Rounded Fillets (45°-clipped front fillet eliminates bed overhang curl!)
+    "front_fillet_r": 2.0,      # Lush R2.0 front fillet, clipped at 45° on Z=0 print bed
+    "front_clip_deg": 45.0,     # Bed contact start angle (45° = zero curl, looks full-round)
+    "rear_fillet_r": 1.5,       # Matching full R1.5 rounded fillet on rear (Z=depth, faces up)
+    "slot_fillet_r": 0.65,      # Soft rounded fillet around top/bottom of capsule slots
+    "arch_edge_r": 1.0,         # Soft rounded fillet along side arch cutout edges
+    "foot_fillet_r": 0.8,       # Smooth rounded bottom foot edges
     # Optional Low Rear Stop Lip (0.0 = open flat deck like bose_raiser.stl)
     "rear_lip_h": 0.0,          # Optional raised rear stop height (e.g., 2.5mm)
     "rear_lip_t": 3.2,          # Rear stop thickness if enabled
@@ -160,37 +162,35 @@ def _arch_profile_2d(p: dict[str, Any], h_perp: float) -> Face:
     return arch_face.faces().sort_by(lambda f: f.area)[-1]
 
 
-def _bamboo_leaf_slot_2d(
-    w: float, length: float, gable_deg: float, tip_r: float, shoulder_r: float
-) -> Face:
-    """Create a symmetric bamboo-leaf slot in (X, Z) with steep self-supporting ends."""
+def _rounded_capsule_slot_2d(w: float, length: float, end_stretch: float = 1.45) -> Face:
+    """Create an exact analytical C1 elliptical-rounded capsule slot in (X, Z).
+
+    Uses exact OCCT elliptical arcs (major axis along Z, minor axis along X)
+    so 3D fillets along both flat and curved faces succeed cleanly with zero
+    sharp corners and gentle upper arch overhangs.
+    """
     hw = w / 2.0
     hl = length / 2.0
-    # Steep self-supporting leaf gable transitions at top and bottom (Z = ±hl)
-    gable_h = hw / math.tan(math.radians(gable_deg))
-    z_sh = hl - gable_h
-    assert z_sh > 2.0, "slot_len must be noticeably larger than slot gable height"
+    rx = hw
+    ry = hw * max(1.0, end_stretch)
+    z_straight = hl - ry
+    assert z_straight > 2.0, "slot_len must be noticeably larger than end arch height"
 
-    pts = [
-        (0.0, -hl),
-        (hw, -z_sh),
-        (hw, z_sh),
-        (0.0, hl),
-        (-hw, z_sh),
-        (-hw, -z_sh),
-    ]
-    f = Face(Wire.make_polygon(pts))
+    # Local plane with x_dir = (0, 1, 0) so major axis (ry >= rx) aligns with local X!
+    # In this plane: local (x_loc, y_loc) -> global (-y_loc, x_loc)
+    # Wait: x_dir=(0,1,0), z_dir=(0,0,1) -> y_dir = z_dir x x_dir = (-1, 0, 0).
+    # At angle a: pt = origin + ry*cos(a)*(0,1,0) + rx*sin(a)*(-1,0,0) = (-rx*sin(a), z_c + ry*cos(a)).
+    # Top arch (local x >= 0): a from -90 deg (270) to +90 deg -> (+rx, z_st) -> (0, z_st+ry) -> (-rx, z_st)!
+    # Bottom arch (local x <= 0): a from 90 deg to 270 deg -> (-rx, -z_st) -> (0, -z_st-ry) -> (+rx, -z_st)!
+    pl_top = Plane(origin=(0.0, z_straight, 0.0), x_dir=(0.0, 1.0, 0.0), z_dir=(0.0, 0.0, 1.0))
+    pl_bot = Plane(origin=(0.0, -z_straight, 0.0), x_dir=(0.0, 1.0, 0.0), z_dir=(0.0, 0.0, 1.0))
 
-    # Round shoulder vertices smoothly first, optionally round leaf tips
-    sh_verts = [v for v in f.vertices() if abs(abs(v.X) - hw) < 1e-4]
-    if shoulder_r > 0.1:
-        f = fillet(sh_verts, radius=min(shoulder_r, z_sh * 0.45, gable_h * 0.6))
+    top_arc = Edge.make_ellipse(ry, rx, plane=pl_top, start_angle=270.0, end_angle=90.0)
+    bot_arc = Edge.make_ellipse(ry, rx, plane=pl_bot, start_angle=90.0, end_angle=270.0)
+    right_line = Edge.make_line((rx, -z_straight), (rx, z_straight))
+    left_line = Edge.make_line((-rx, z_straight), (-rx, -z_straight))
 
-    if tip_r > 0.1:
-        tip_verts = [v for v in f.vertices() if abs(v.X) < 1e-4]
-        f = fillet(tip_verts, radius=min(tip_r, hw * 0.4))
-
-    return f
+    return Face(Wire([right_line, top_arc, left_line, bot_arc]))
 
 
 def _side_arch_cutter_print_frame(p: dict[str, Any], h_perp: float) -> Part:
@@ -288,6 +288,24 @@ def _desk_trim_box_print_frame(p: dict[str, Any], h_perp: float) -> Part:
     return extrude(rect, amount=40.0, dir=Vector(0.0, -c, s))
 
 
+def _h_perp_for_front_height(p: dict[str, Any]) -> float:
+    """Compute perpendicular top height so actual physical front top edge is exact front_height."""
+    tilt_rad = math.radians(p["tilt_deg"])
+    fr = p["front_fillet_r"]
+    clip_rad = math.radians(p["front_clip_deg"])
+    # The front fillet meets the flat top deck at Z = fr * sin(clip_rad) (after Z < 0 clip)
+    # Wait: circle center is at Z_c = fr - d_clip = fr * cos(clip_rad), so top tangent is at Z = Z_c?
+    # Let's check: circle radius R, center at (Y = H - R, Z = -d_clip + R).
+    # It meets the flat top (Y = H) at Z = -d_clip + R = R * cos(clip_rad)!
+    # And the highest point in desk Z_desk on the circular arc is slightly before Z_c, at angle tilt_rad:
+    # Z_desk_max = (H - R)*cos(tilt) - Z_c*sin(tilt) + R = H*cos(tilt) - R*cos(clip_rad)*sin(tilt) + R*(1 - cos(tilt))
+    # Solving Z_desk_max = front_height:
+    z_c = fr * math.cos(clip_rad) if fr > 0.05 else 0.0
+    return (
+        p["front_height"] + z_c * math.sin(tilt_rad) - fr * (1.0 - math.cos(tilt_rad))
+    ) / math.cos(tilt_rad)
+
+
 def _build_print_part(p: dict[str, Any]) -> Part:
     """Build the printable Bose Riser in Print Orientation (front face flat on Z = 0)."""
     tilt_rad = math.radians(p["tilt_deg"])
@@ -295,8 +313,11 @@ def _build_print_part(p: dict[str, Any]) -> Part:
     wall_t = p["wall_t"]
     crown = p["crown_arch_rise"]
 
-    # Compensate front chamfer so actual physical front top edge measures exactly front_height above desk
-    h_perp = (p["front_height"] + p["face_chamfer"] * math.sin(tilt_rad)) / math.cos(tilt_rad)
+    fr = p["front_fillet_r"]
+    clip_rad = math.radians(p["front_clip_deg"])
+    d_clip = fr * (1.0 - math.cos(clip_rad)) if fr > 0.05 else 0.0
+
+    h_perp = _h_perp_for_front_height(p)
     back_vertical_h = p["front_height"] - depth * math.sin(tilt_rad)
 
     # Compile-time geometric assertions
@@ -311,9 +332,12 @@ def _build_print_part(p: dict[str, Any]) -> Part:
             f"Remaining side beam height at rear ({min_beam_rear:.2f}mm) < 6.0mm"
         )
 
-    # 1. Extrude the sculpted U-arch profile from Z = 0 to Z = +depth
+    # 1. Extrude the sculpted U-arch profile from Z = -d_clip to Z = +depth
+    #    (extending -d_clip allows a lush R2.0 front fillet clipped cleanly at 45° on Z = 0!)
     arch_2d = _arch_profile_2d(p, h_perp)
-    body = extrude(arch_2d, amount=depth, dir=Vector(0, 0, 1))
+    body = extrude(arch_2d, amount=depth + d_clip, dir=Vector(0, 0, 1))
+    if d_clip > 1e-6:
+        body = body.moved(Location((0.0, 0.0, -d_clip)))
 
     # 2. Optional rear safety stop lip (default 0.0 = open flat deck like bose_raiser.stl)
     if p["rear_lip_h"] > 0.1:
@@ -331,11 +355,11 @@ def _build_print_part(p: dict[str, Any]) -> Part:
     # 3. Trim feet cleanly flush with the 8-deg tilted desk plane
     body = body - _desk_trim_box_print_frame(p, h_perp)
 
-    # 4. Carve the floating architectural side-leg bridge arches
+    # 4. Carve the flowing floating side-leg bridge arches
     if p["side_arch_h"] > 0.1:
         body = body - _side_arch_cutter_print_frame(p, h_perp)
 
-    # 5. Cut bamboo-leaf top light louvers
+    # 5. Cut smooth elliptical-rounded capsule top light louvers
     slot_count = int(p["slot_count"])
     if slot_count > 0:
         slot_w = p["slot_w"]
@@ -350,14 +374,9 @@ def _build_print_part(p: dict[str, Any]) -> Part:
         )
         assert slot_len <= depth - 18.0, "slot_len too close to front/rear beam edges"
 
-        slot_2d = _bamboo_leaf_slot_2d(
-            slot_w,
-            slot_len,
-            p.get("slot_gable_deg", 36.0),
-            p["slot_tip_r"],
-            p["slot_shoulder_r"],
+        slot_2d = _rounded_capsule_slot_2d(
+            slot_w, slot_len, p.get("slot_end_stretch", 1.45)
         )
-        # Plane.XZ has local X = global X, local Y = global Z, normal = global -Y
         z_mid = depth / 2.0
         cut_y_start = h_perp + 3.0
         cut_thickness = wall_t + 8.0
@@ -368,32 +387,36 @@ def _build_print_part(p: dict[str, Any]) -> Part:
                 x_dir=(1.0, 0.0, 0.0),
                 z_dir=(0.0, -1.0, 0.0),
             )
-            # In pl: local X = +global X, local Y = z_dir x x_dir = (0,-1,0)x(1,0,0) = (0,0,+1) = +global Z!
             slot_3d = extrude(pl * slot_2d, amount=cut_thickness, dir=Vector(0.0, -1.0, 0.0))
             body = body - slot_3d
 
-    # 6. Apply crisp framing chamfers & tactile edge finishing
-    # 6a. Front (Z=0) and Rear (Z=depth) face loops: 45-deg prism chamfer
-    fc = p["face_chamfer"]
-    if fc > 0.05:
-        front_rear_edges = [
+    # 6. Apply smooth organic rounded fillets across all edges
+    # 6a. Front face (Z = -d_clip) lush rounded fillet (will be clipped at 45° on Z = 0)
+    if fr > 0.05:
+        front_edges = [
             e
             for e in body.edges()
-            if (
-                abs(e.bounding_box().min.Z) < 1e-3
-                and abs(e.bounding_box().max.Z) < 1e-3
-            )
-            or (
-                abs(e.bounding_box().min.Z - depth) < 1e-3
-                and abs(e.bounding_box().max.Z - depth) < 1e-3
-            )
+            if abs(e.bounding_box().min.Z + d_clip) < 1e-3
+            and abs(e.bounding_box().max.Z + d_clip) < 1e-3
         ]
-        if front_rear_edges:
-            body = chamfer(front_rear_edges, length=fc)
+        if front_edges:
+            body = fillet(front_edges, radius=fr)
 
-    # 6b. Bamboo-leaf slot rim chamfers (on top flat deck & arched underside)
-    sc = p["slot_chamfer"]
-    if slot_count > 0 and sc > 0.05:
+    # 6b. Rear face (Z = depth) full rounded fillet (faces upward -> zero overhang!)
+    rr = p["rear_fillet_r"]
+    if rr > 0.05:
+        rear_edges = [
+            e
+            for e in body.edges()
+            if abs(e.bounding_box().min.Z - depth) < 1e-3
+            and abs(e.bounding_box().max.Z - depth) < 1e-3
+        ]
+        if rear_edges:
+            body = fillet(rear_edges, radius=rr)
+
+    # 6c. Capsule slot rim rounded fillets (on top flat deck & arched underside)
+    sr = p["slot_fillet_r"]
+    if slot_count > 0 and sr > 0.05:
         z_margin = (depth - p["slot_len"]) / 2.0 - 1.5
         slot_rim_edges = [
             e
@@ -403,47 +426,42 @@ def _build_print_part(p: dict[str, Any]) -> Part:
                 and e.bounding_box().max.Z < depth - z_margin
                 and e.bounding_box().min.Y > h_perp - wall_t - 1.0
                 and abs(e.center().X) < (slot_count * p["slot_pitch"]) / 2.0 + 4.0
-                # Exclude vertical through-edges inside slots (they run primarily along Y)
                 and (e.bounding_box().max.Y - e.bounding_box().min.Y) < 2.5
             )
         ]
         if slot_rim_edges:
-            body = chamfer(slot_rim_edges, length=sc)
+            body = fillet(slot_rim_edges, radius=sr)
 
-    # 6c. Side arch cutout edges (clean 45-deg bevel avoids fillet overhang curl)
-    aec = p.get("arch_edge_chamfer", 0.65)
-    if p["side_arch_h"] > 0.1 and aec > 0.05:
-        # Select edges strictly inside the middle Z zone and below the top deck
+    # 6d. Side arch cutout edges (soft tactile fillet on outer/inner leg openings)
+    aer = p["arch_edge_r"]
+    if p["side_arch_h"] > 0.1 and aer > 0.05:
         c_t, s_t = math.cos(tilt_rad), math.sin(tilt_rad)
         arch_edges = []
         for e in body.edges():
             bb = e.bounding_box()
             mid = e.center()
-            # Height above desk of edge center
             z_desk_mid = mid.Y * c_t - mid.Z * s_t
             if (
                 bb.min.Z > 4.0
                 and bb.max.Z < depth - 4.0
                 and 0.3 < z_desk_mid < p["side_arch_h"] + 1.5
                 and abs(mid.X) > p["top_width"] / 2.0 - 5.0
-                # Only edges running along the leg side face (not short cross-thickness edges)
                 and (bb.max.Z - bb.min.Z) > 0.8
             ):
                 arch_edges.append(e)
         if arch_edges:
             try:
-                body = chamfer(arch_edges, length=aec)
+                body = fillet(arch_edges, radius=aer)
             except Exception:
-                pass
+                body = fillet(arch_edges, radius=min(0.6, aer))
 
-    # 6d. Subtle chamfer on the 4 desk-contacting foot perimeter edges
-    ftc = p["foot_chamfer"]
-    if ftc > 0.05:
+    # 6e. Smooth rounded fillets on the 4 desk-contacting foot perimeter edges
+    ftr = p["foot_fillet_r"]
+    if ftr > 0.05:
         c_t, s_t = math.cos(tilt_rad), math.sin(tilt_rad)
         foot_edges = []
         for e in body.edges():
             bb = e.bounding_box()
-            # Both endpoints lie on the desk plane (z_desk ~ 0), and not already on Z=0 / Z=depth
             p0 = e.position_at(0.0)
             p1 = e.position_at(1.0)
             zd0 = p0.Y * c_t - p0.Z * s_t
@@ -457,11 +475,16 @@ def _build_print_part(p: dict[str, Any]) -> Part:
                 foot_edges.append(e)
         if foot_edges:
             try:
-                body = chamfer(foot_edges, length=ftc)
+                body = fillet(foot_edges, radius=ftr)
             except Exception:
                 pass
 
-    # Center nicely on X = 0, Y_min >= 0, Z_min = 0 (already true, verify exact Z_min)
+    # 7. Slice off Z < 0 cleanly flat -> leaves a lush R2.0 circular fillet meeting Z=0 at 45°!
+    if d_clip > 1e-6:
+        clip_box = Location((0.0, h_perp / 2.0, -20.0)) * Box(400.0, 200.0, 40.0)
+        body = body - clip_box
+
+    # Verify exact Z_min = 0
     bb = body.bounding_box()
     if abs(bb.min.Z) > 1e-6:
         body = body.moved(Location((0.0, 0.0, -bb.min.Z)))
@@ -522,7 +545,7 @@ def _speaker_mockup(p: dict[str, Any], desk_part: Part) -> Part:
     # Shift so bottom sits at Z = 0, centered on Y = depth/2, then tilt around X by -tilt_deg
     # Find top-front corner of desk_part in Desk Frame:
     # In Print Frame, top deck center is (0, H_perp, depth/2)
-    h_perp = (p["front_height"] + p["face_chamfer"] * math.sin(tilt_rad)) / math.cos(tilt_rad)
+    h_perp = _h_perp_for_front_height(p)
     # Transform (0, h_perp, depth/2) into Desk Frame before Y-shift:
     # Wait: compute exact Y-shift used in _to_desk_orientation!
     raw = _build_print_part(p).rotate(Axis.X, 90.0 + tilt_deg).rotate(Axis.Z, 180.0)
