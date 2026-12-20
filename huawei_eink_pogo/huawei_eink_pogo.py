@@ -124,10 +124,15 @@ PARAMS: dict[str, Any] = {
     "usbc_bevel_h": 8.0,
     "usbc_bevel_d": 0.6,
     "usbc_z_center": 5.5,
-    # Dock bottom cover
+    # Dock bottom cover (long tapered low-strain PETG snap-fits, ~1.4% peak strain)
     "dock_bot_t": 2.0,
     "dock_bot_inset": 2.8,
     "dock_bot_clear": 0.16,
+    "dock_snap_w": 6.5,
+    "dock_snap_t_root": 1.35,
+    "dock_snap_t_tip": 0.85,
+    "dock_snap_h": 8.4,
+    "dock_snap_barb": 0.48,
 }
 
 SNAP_SIDE_YS = (-36.0, 4.0)
@@ -276,6 +281,42 @@ def _snap_pocket_x(w: float, depth: float, h_arm: float, barb: float, clear: flo
         (-0.8, z_barb_mid + pz_half),
     ]
     return _extrude_xz_poly(pts, w + 2.0 * clear)
+
+
+def _dock_snap_clip_x(w: float, t_root: float, t_tip: float, h: float, barb: float) -> Part:
+    """Long tapered PETG snap-fit (~1.4% max strain) with 29-deg lead-in and 45-deg releasable catch."""
+    z_ramp_h = barb * 1.80
+    z_flat_h = 0.35
+    z_flat1 = h - z_ramp_h
+    z_flat0 = z_flat1 - z_flat_h
+    z_barb_bot = z_flat0 - barb
+    pts = [
+        (-0.45, 0.0),
+        (t_root, 0.0),
+        (t_root, z_barb_bot),
+        (t_root + barb, z_flat0),
+        (t_root + barb, z_flat1),
+        (t_root, h),
+        (t_root - t_tip, h),
+        (0.0, 0.90),
+    ]
+    return _extrude_xz_poly(pts, w)
+
+
+def _dock_snap_pocket_x(w: float, barb: float, clear: float = 0.16) -> Part:
+    """Matching asymmetric catch pocket in dock_body inner wall for the long tapered snap-fit."""
+    d = barb + clear
+    z_bot = -(barb + 0.35)
+    z_top = barb * 1.80 + 0.35
+    pts = [
+        (-0.8, z_bot),
+        (0.0, z_bot),
+        (d, -0.35),
+        (d, 0.38),
+        (0.0, z_top),
+        (-0.8, z_top),
+    ]
+    return _extrude_xz_poly(pts, w + 0.8)
 
 
 def _mirror_x(shape: Part, sx: float) -> Part:
@@ -658,16 +699,28 @@ def _build_dock_body(p: dict[str, Any], d: dict[str, float]) -> Part:
     )
     cuts.append(loft([usbc_bev0, usbc_bev1], ruled=True))
 
-    # 6. 4x internal snap-fit clearance channels & catch pockets for dock_bottom
-    dock_pkt = _extrude_xz_poly([(-0.6, -1.10), (0.88, -0.52), (0.88, 0.52), (-0.6, 1.10)], 7.5)
+    # 6. 4x internal snap-fit clearance channels, entrance lead-in chamfers & catch pockets
+    snap_w = p["dock_snap_w"]
+    snap_h = p["dock_snap_h"]
+    snap_barb = p["dock_snap_barb"]
+    snap_x_wall = bot_lip_w / 2.0 - p["dock_bot_clear"] - 0.14
+    z_barb_mid = p["dock_bot_t"] + snap_h - snap_barb * 1.80 - 0.175
+    dock_pkt = _dock_snap_pocket_x(snap_w, snap_barb, clear=0.16)
+    lead_in = _extrude_xz_poly([(-0.8, -0.2), (0.65, -0.2), (-0.8, 1.4)], snap_w + 0.8)
     for sx in (-1.0, 1.0):
         for sy in DOCK_SNAP_YS:
+            # Vertical sliding relief channel so the long arm flexes inward cleanly
             cuts.append(
-                Location((sx * (bot_lip_w / 2.0 - p["dock_bot_clear"] - 0.65), sy, p["dock_bot_t"] + 2.1))
-                * Box(1.65, 7.5, 4.5)
+                Location((sx * (snap_x_wall - p["dock_snap_t_root"] / 2.0 - 0.15), sy, p["dock_bot_t"] + snap_h / 2.0 + 0.2))
+                * Box(p["dock_snap_t_root"] + 0.70, snap_w + 0.8, snap_h + 0.8)
             )
+            # Gentle entrance ramp at bottom of wall so clip glides inward smoothly
             cuts.append(
-                Location((sx * (bot_lip_w / 2.0 - p["dock_bot_clear"]), sy, p["dock_bot_t"] + 3.1)) * _mirror_x(dock_pkt, sx)
+                Location((sx * snap_x_wall, sy, p["dock_bot_t"])) * _mirror_x(lead_in, sx)
+            )
+            # Catch pocket for the 0.48 mm barb
+            cuts.append(
+                Location((sx * snap_x_wall, sy, z_barb_mid)) * _mirror_x(dock_pkt, sx)
             )
 
     # 7. Crisp 0.5 mm bottom outer edge chamfer (prevents elephant's foot)
@@ -691,14 +744,25 @@ def _build_dock_bottom(p: dict[str, Any], d: dict[str, float]) -> Part:
     esp_y_front = esp_y_rear - esp_pkt_len
 
     plate = _rbox(plate_w, plate_d, p["dock_bot_t"], plate_r, ch_bot=0.4, ch_top=0.0)
+    # Subtle rear underside pry notch for non-destructive reopening
+    pry_notch = Location((0, plate_d / 2.0 + 0.5, -0.1)) * extrude(_rrect_face(8.0, 2.2, 0.9), amount=0.8)
+    plate = plate - pry_notch
+
     adds: list[Part] = []
 
-    # 1. 4x PETG snap-fit clips
-    clip = _snap_clip_x(7.0, 1.25, 4.0, 0.72)
+    # 1. 4x long tapered PETG snap-fit clips (~1.4% max bending strain, unbreakable in PETG)
+    clip = _dock_snap_clip_x(
+        p["dock_snap_w"],
+        p["dock_snap_t_root"],
+        p["dock_snap_t_tip"],
+        p["dock_snap_h"],
+        p["dock_snap_barb"],
+    )
+    snap_x_outer = plate_w / 2.0 - 0.14
     for sx in (-1.0, 1.0):
         for sy in DOCK_SNAP_YS:
             adds.append(
-                Location((sx * (plate_w / 2.0 - 1.25), sy, p["dock_bot_t"] - 0.01)) * _mirror_x(clip, sx)
+                Location((sx * (snap_x_outer - p["dock_snap_t_root"]), sy, p["dock_bot_t"] - 0.01)) * _mirror_x(clip, sx)
             )
 
     # 2. ESP32-C3 Mini Pro locating cradle (open at rear for USB-C port)
