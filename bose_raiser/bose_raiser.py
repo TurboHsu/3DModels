@@ -67,13 +67,14 @@ PARAMS: dict[str, Any] = {
     "slot_w": 5.4,              # Individual slot width
     "slot_len": 36.0,           # Slot overall length along depth
     "slot_pitch": 20.5,         # Center-to-center spacing along width
-    "slot_tip_r": 1.0,          # Rounding at 45-deg self-supporting leaf tips
-    "slot_shoulder_r": 2.5,     # Smooth blending at slot shoulders
+    "slot_gable_deg": 36.0,     # Self-supporting leaf tip half-angle from +Z (<=38 deg for clean PETG)
+    "slot_tip_r": 0.0,          # Crisp pointed bamboo-leaf tips (0 = zero horizontal overhang!)
+    "slot_shoulder_r": 3.0,     # Smooth blending at slot shoulders
     # Prism Chamfers & Tactile Edge Finishing
-    "face_chamfer": 1.25,       # 45-deg prism chamfer on front (Z=0) & rear (Z=depth) edges
-    "slot_chamfer": 0.65,       # Bevel around top/bottom of bamboo-leaf slots
-    "arch_edge_r": 0.9,         # Soft rounding on side arch cutout edges
-    "foot_chamfer": 0.55,       # Subtle bevel on bottom foot edges
+    "face_chamfer": 1.0,        # 45-deg prism chamfer on front (Z=0) & rear (Z=depth) edges
+    "slot_chamfer": 0.5,        # Crisp bevel around top/bottom of bamboo-leaf slots
+    "arch_edge_chamfer": 0.65,  # Clean 45-deg bevel on side arch cutout edges (avoids fillet overhang)
+    "foot_chamfer": 0.5,        # Subtle bevel on bottom foot edges
     # Optional Low Rear Stop Lip (0.0 = open flat deck like bose_raiser.stl)
     "rear_lip_h": 0.0,          # Optional raised rear stop height (e.g., 2.5mm)
     "rear_lip_t": 3.2,          # Rear stop thickness if enabled
@@ -159,13 +160,16 @@ def _arch_profile_2d(p: dict[str, Any], h_perp: float) -> Face:
     return arch_face.faces().sort_by(lambda f: f.area)[-1]
 
 
-def _bamboo_leaf_slot_2d(w: float, length: float, tip_r: float, shoulder_r: float) -> Face:
-    """Create a symmetric bamboo-leaf slot in (X, Z) with 45-deg self-supporting ends."""
+def _bamboo_leaf_slot_2d(
+    w: float, length: float, gable_deg: float, tip_r: float, shoulder_r: float
+) -> Face:
+    """Create a symmetric bamboo-leaf slot in (X, Z) with steep self-supporting ends."""
     hw = w / 2.0
     hl = length / 2.0
-    # 45-degree gable transitions at top and bottom (Z = ±hl)
-    z_sh = hl - hw
-    assert z_sh > 2.0, "slot_len must be noticeably larger than slot_w"
+    # Steep self-supporting leaf gable transitions at top and bottom (Z = ±hl)
+    gable_h = hw / math.tan(math.radians(gable_deg))
+    z_sh = hl - gable_h
+    assert z_sh > 2.0, "slot_len must be noticeably larger than slot gable height"
 
     pts = [
         (0.0, -hl),
@@ -177,14 +181,14 @@ def _bamboo_leaf_slot_2d(w: float, length: float, tip_r: float, shoulder_r: floa
     ]
     f = Face(Wire.make_polygon(pts))
 
-    # Round shoulder vertices smoothly first, then slightly round 45-deg tips
+    # Round shoulder vertices smoothly first, optionally round leaf tips
     sh_verts = [v for v in f.vertices() if abs(abs(v.X) - hw) < 1e-4]
     if shoulder_r > 0.1:
-        f = fillet(sh_verts, radius=min(shoulder_r, z_sh * 0.45))
+        f = fillet(sh_verts, radius=min(shoulder_r, z_sh * 0.45, gable_h * 0.6))
 
-    tip_verts = [v for v in f.vertices() if abs(v.X) < 1e-4]
     if tip_r > 0.1:
-        f = fillet(tip_verts, radius=min(tip_r, hw * 0.45))
+        tip_verts = [v for v in f.vertices() if abs(v.X) < 1e-4]
+        f = fillet(tip_verts, radius=min(tip_r, hw * 0.4))
 
     return f
 
@@ -347,7 +351,11 @@ def _build_print_part(p: dict[str, Any]) -> Part:
         assert slot_len <= depth - 18.0, "slot_len too close to front/rear beam edges"
 
         slot_2d = _bamboo_leaf_slot_2d(
-            slot_w, slot_len, p["slot_tip_r"], p["slot_shoulder_r"]
+            slot_w,
+            slot_len,
+            p.get("slot_gable_deg", 36.0),
+            p["slot_tip_r"],
+            p["slot_shoulder_r"],
         )
         # Plane.XZ has local X = global X, local Y = global Z, normal = global -Y
         z_mid = depth / 2.0
@@ -402,9 +410,9 @@ def _build_print_part(p: dict[str, Any]) -> Part:
         if slot_rim_edges:
             body = chamfer(slot_rim_edges, length=sc)
 
-    # 6c. Side arch cutout edges (soft tactile fillet on outer/inner leg openings)
-    aer = p["arch_edge_r"]
-    if p["side_arch_h"] > 0.1 and aer > 0.05:
+    # 6c. Side arch cutout edges (clean 45-deg bevel avoids fillet overhang curl)
+    aec = p.get("arch_edge_chamfer", 0.65)
+    if p["side_arch_h"] > 0.1 and aec > 0.05:
         # Select edges strictly inside the middle Z zone and below the top deck
         c_t, s_t = math.cos(tilt_rad), math.sin(tilt_rad)
         arch_edges = []
@@ -424,9 +432,9 @@ def _build_print_part(p: dict[str, Any]) -> Part:
                 arch_edges.append(e)
         if arch_edges:
             try:
-                body = fillet(arch_edges, radius=aer)
+                body = chamfer(arch_edges, length=aec)
             except Exception:
-                body = chamfer(arch_edges, length=min(0.6, aer))
+                pass
 
     # 6d. Subtle chamfer on the 4 desk-contacting foot perimeter edges
     ftc = p["foot_chamfer"]
