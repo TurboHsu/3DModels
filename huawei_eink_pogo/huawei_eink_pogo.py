@@ -66,8 +66,8 @@ PARAMS: dict[str, Any] = {
     "pogo_total_l": 35.2,     # Total length incl. both ears
     "pogo_body_w": 4.5,       # Front-to-back body thickness
     "pogo_body_h": 3.9,       # Mating face to rear of ears/body
-    "pogo_ear_t": 1.3,        # Ear flange thickness at rear of body
-    "pogo_shoulder_d": 2.5,   # Front retention shoulder thickness before ears
+    "pogo_ear_t": 2.95,       # Ear flange depth from rear of body (measured: 0.95 mm front step)
+    "pogo_shoulder_d": 0.95,  # Front retention shoulder thickness before ears (verified on print)
     "pogo_fit_clear_xy": 0.35,
     "pogo_ear_clear_l": 0.50,
     "pogo_fit_clear_z": 0.25,
@@ -109,7 +109,7 @@ PARAMS: dict[str, Any] = {
     "dock_backrest_clear": 0.25,
     "dock_rear_h": 12.5,      # Vertical rear face height (houses USB-C port)
     "dock_wall_t": 3.0,
-    "dock_pogo_protrude": 0.05,  # Slight proud seating for crisp magnet contact
+    "dock_pogo_protrude": 0.10,  # Slight proud seating (+0.1 mm absorbs underside support roughness)
     # ESP32-C3 Mini Pro
     "esp_len": 25.5,
     "esp_w": 18.0,
@@ -449,7 +449,7 @@ def _build_case_back(p: dict[str, Any], d: dict[str, float]) -> Part:
 
     adds: list[Part] = []
 
-    # 1. Flush bottom rear closure tab covering the case_front pogo cutout
+    # 1. Flush bottom rear closure tab covering the case_front pogo cutout & ear-step relief
     tab_w = d["pogo_slot_l"] - 0.30
     tab_y_end = d["case_y_mid_base"] - d["case_y_bot"]  # maps to yf = case_y_bot
     tab_y_start = d["back_h"] / 2.0 - 0.8
@@ -460,6 +460,15 @@ def _build_case_back(p: dict[str, Any], d: dict[str, float]) -> Part:
     # Match exterior bottom edge chamfer along the tab's outer edge (Y = tab_y_end, Z = 0)
     tab_ch_cut = Location((0, tab_y_end, 0)) * _extrude_yz_poly([(-0.45, -0.1), (0.2, -0.1), (0.2, 0.55)], tab_w + 1.0)
     adds.append(tab - tab_ch_cut)
+
+    # Side wing extensions covering the small ear-pocket step when pogo_shoulder_d < rim_wall
+    ear_tab_y_end = d["case_y_mid_base"] - (d["case_y_bot"] + p["pogo_shoulder_d"] + 0.15)
+    if ear_tab_y_end > d["back_h"] / 2.0:
+        ear_tab_w = d["pogo_ear_slot_l"] - 0.30
+        adds.append(
+            Location((-ear_tab_w / 2.0, tab_y_start, 0.0))
+            * Box(ear_tab_w, ear_tab_y_end - tab_y_start, p["back_plate_t"], align=(Align.MIN, Align.MIN, Align.MIN))
+        )
 
     # 2. Gentle ear clamping pads (hold 4.5 mm pogo snug with ~0.10 mm clearance)
     ear_pad_y0 = d["case_y_mid_base"] - (d["case_y_bot"] + d["pogo_pocket_d"] - 0.15)
