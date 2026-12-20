@@ -1,0 +1,58 @@
+{
+  "backend": "build123d",
+  "entry": "bose_raiser.py",
+  "formats": ["step"],
+  "parts": [
+    {
+      "name": "bose_raiser",
+      "defines": { "part": "default" }
+    }
+  ],
+  "previews": [
+    {
+      "output": "preview/desk_iso_front.png",
+      "defines": { "part": "desk" },
+      "camera": "175,-185,105,0,30,14",
+      "imgsize": "960,720"
+    },
+    {
+      "output": "preview/desk_iso_rear.png",
+      "defines": { "part": "desk" },
+      "camera": "-175,215,100,0,30,14",
+      "imgsize": "960,720"
+    },
+    {
+      "output": "preview/desk_front.png",
+      "defines": { "part": "desk" },
+      "camera": "0,-260,15,0,30,15",
+      "projection": "ortho",
+      "imgsize": "960,640"
+    },
+    {
+      "output": "preview/desk_side.png",
+      "defines": { "part": "desk" },
+      "camera": "260,31,15,0,31,15",
+      "projection": "ortho",
+      "imgsize": "960,640"
+    },
+    {
+      "output": "preview/desk_top.png",
+      "defines": { "part": "desk" },
+      "camera": "0,31,260,0,31,15",
+      "projection": "ortho",
+      "imgsize": "960,640"
+    },
+    {
+      "output": "preview/with_speaker.png",
+      "defines": { "part": "with_speaker" },
+      "camera": "205,-215,125,0,30,32",
+      "imgsize": "960,720"
+    },
+    {
+      "output": "preview/print_orientation.png",
+      "defines": { "part": "default" },
+      "camera": "185,-165,140,0,15,30",
+      "imgsize": "960,720"
+    }
+  ]
+}
