@@ -4,7 +4,7 @@
 
 | 文件 | 用途 |
 |---|---|
-| `screen_fan_mount.scad` | 参数化源文件，`part="indoor"/"outdoor"/"cover"/"assembly"` |
+| `screen_fan_mount.py` | 参数化 `build123d` 源文件，`part="indoor"/"outdoor"/"cover"/"assembly"` |
 | `indoor_plate.stl` | 室内件：风扇腔 + 磁铁 + 咬合环 + 绑丝耳（`wall_th=5.9`） |
 | `indoor_plate_lean.stl` | 室内件薄壁版（`wall_th=4.5`，省约 12 cm³） |
 | `outdoor_plate_elbow.stl` | 室外件（默认）：圆板 + 弯管，壁厚**适中 3.4** |
@@ -20,7 +20,7 @@
 | `preview_assembly.png` / `preview_joint_hose.png` / `preview_grip_ring.png` | 装配 / 烟管接缝 / 咬合环细节 |
 | `ref_flat_elbow.stl` / `ref_round_plate.stl` | 你给的两个原始导出件，内容未改动（仅改名） |
 
-四个 STL 均由 OpenSCAD 导出并报 `Simple: yes`。
+所有导出件均由 `build123d` 生成并通过 B-Rep 实体校验（`valid=True`），默认导出高精度 STEP（可加 `--formats stl` 导出 STL）。
 
 原网页被 Cloudflare 挡（HTTP 403），没能读到说明；以下用途判断来自几何和你给的描述：室外侧走风，室内侧接 80 mm 风扇，中间隔着纱网。室外件有两种接口：`flat_elbow`（默认，一体 90° 扁口弯管，复刻 `ref_flat_elbow.stl` 的外形尺寸）和 `spigot`（改接 75 烟管）。板外形可选圆板或方板。
 

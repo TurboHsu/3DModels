@@ -2,9 +2,9 @@
 
 基于华为彩显墨水屏（ReinkCase `DC24_NFC_V1.2E`，屏幕尺寸 `63.6 × 91.0 mm`）自制的超薄免胶卡扣桌面摆件外壳 + Apple iPod 风格 15° 倾斜桌面底座（内置 `ESP32-C3 Mini Pro`）。
 
-- **主参数化源码**：[huawei_eink.scad](huawei_eink.scad)
+- **主参数化源码**：[huawei_eink.py](huawei_eink.py)
 - **渲染配置**：[render.json](render.json)
-- **参考原型**：外壳尺寸与工牌/亚克力方案参考了 MakerWorld 开源模型 [华为彩显墨水屏 DIY 拍立得冰箱贴](https://makerworld.com.cn/zh/models/2943459-hua-wei-cai-xian-mo-shui-ping-diypai-li-de-bing-xi#profileId-3454042)，在此基础上使用 OpenSCAD 参数化重绘并改造为低成本 2×4pin 排针防反插 + OK 线走线 + 6 卡扣免胶结构，底座全新设计为 iPod 风格桌面充电/刷新座。
+- **参考原型**：外壳尺寸与工牌/亚克力方案参考了 MakerWorld 开源模型 [华为彩显墨水屏 DIY 拍立得冰箱贴](https://makerworld.com.cn/zh/models/2943459-hua-wei-cai-xian-mo-shui-ping-diypai-li-de-bing-xi#profileId-3454042)，在此基础上使用 `build123d` 参数化重绘并改造为低成本 2×4pin 排针防反插 + OK 线走线 + 6 卡扣免胶结构，底座全新设计为 iPod 风格桌面充电/刷新座。
 
 ---
 
@@ -14,7 +14,7 @@
   - `case_front` + `case_back` 采用 **6 处隐藏式 PETG 45° 弹性卡扣**，无需胶水即可扣合且可无损拆装。
   - 针对 PCB 右侧突出 `1.5 mm` 与顶部 FPC 排线折角做了内腔局部避让，外观保持平直对称。
   - 底部采用**不对称 2×4pin 2.54mm 直插母座**（`10.7 × 2.4 × 8.4 mm`，横向中心位于正面视角 `X = -17.0 mm` 与 `X = +11.0 mm`），物理防反插。
-- **参数化开关**（在 `huawei_eink.scad` 顶部修改）：
+- **参数化开关**（在 `huawei_eink.py` 顶部 `PARAMS` 修改）：
   - `enable_lanyard_hole = true`（默认 **ON**）：顶部增加 `5.8 mm` 边框与 `15.2 × 3.2 mm` 工牌挂绳槽。
   - `enable_acrylic = false`（默认 **OFF**）：开启后自动增加 `0.35 mm` 内腔深度（容纳 `0.3 mm` 亚克力保护片）并同步放宽底座插槽。
 - **iPod 风格低矮倾斜底座（高 `17.2 mm`，15° 后仰）**：
@@ -26,14 +26,14 @@
 
 ## 2. 切片与打印建议
 
-推荐耗材：**PETG**（0.4 mm 喷嘴 / 0.20 mm 层高 / 3 圈壁厚 / 15~20% 填充）。所有 STL 均已按推荐打印姿态贴床（`Z = 0`）：
+推荐耗材：**PETG**（0.4 mm 喷嘴 / 0.20 mm 层高 / 3 圈壁厚 / 15~20% 填充）。所有模型均默认导出为 STEP（也可用 `--formats stl` 导出 STL）并按推荐打印姿态贴床（`Z = 0`）：
 
 | 零件 | 文件 | 推荐打印姿态 | 支撑 |
 | :--- | :--- | :--- | :--- |
-| 墨水屏前框 | `stl/case_front.stl` | 正面朝下平放 | 无需支撑 |
-| 墨水屏后盖 | `stl/case_back.stl` | 背面朝下平放 | 无需支撑 |
-| 底座主体 | `stl/dock_body.stl` | **已自动倒置（顶面朝下）** | 仅在中间 `7.1 mm` 倾斜槽底加少量支撑 |
-| 底座底盖 | `stl/dock_bottom.stl` | 底面朝下平放 | 无需支撑 |
+| 墨水屏前框 | `step/case_front.step` | 正面朝下平放 | 无需支撑 |
+| 墨水屏后盖 | `step/case_back.step` | 背面朝下平放 | 无需支撑 |
+| 底座主体 | `step/dock_body.step` | **已自动倒置（顶面朝下）** | 仅在中间 `7.1 mm` 倾斜槽底加少量支撑 |
+| 底座底盖 | `step/dock_bottom.step` | 底面朝下平放 | 无需支撑 |
 
 ---
 

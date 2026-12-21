@@ -1,7 +1,6 @@
 # Local Preferences (Template)
 
 复制本文件为 `LOCAL.md` 并记录你的本地打印偏好与设计习惯（`LOCAL.md` 已被 `.gitignore` 忽略）。
-工具路径请配置在根目录 `.env` 中（模板见 `.env.example`）。
 
 ## 耗材与打印基准
 

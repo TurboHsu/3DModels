@@ -13,7 +13,7 @@
 ## 2. 目录结构规范
 
 ```text
-Models/
+3DModels/
 ├── AGENTS.md                 # Agent 工作规范（本文件）
 ├── pyproject.toml            # uv 项目与依赖定义（build123d / yacv-server / pyvista / trimesh）
 ├── uv.lock                   # 锁定依赖版本

@@ -1,6 +1,6 @@
 # Fingerprint Module Case（指纹模块磁吸外壳）
 
-基于开源项目 [oshwhub.com/e-x-e/zhi-wen-mo-kuai-_hp](https://oshwhub.com/e-x-e/zhi-wen-mo-kuai-_hp) 的原版 `指纹外壳.STEP` 进行 1:1 参数化 OpenSCAD 重构，并在底部增加 **4 个 D6×2 mm 圆形磁铁粘接凹槽**。
+基于开源项目 [oshwhub.com/e-x-e/zhi-wen-mo-kuai-_hp](https://oshwhub.com/e-x-e/zhi-wen-mo-kuai-_hp) 的原版 `指纹外壳.STEP` 进行 1:1 参数化 `build123d` 重构，并在底部增加 **4 个 D6×2 mm 圆形磁铁粘接凹槽**。
 
 ## 关键尺寸（单位：mm）
 
